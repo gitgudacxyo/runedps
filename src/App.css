@@ -134,7 +134,8 @@ select {
 .main {
   flex: 1;
   overflow: auto;
-  padding: 12px 14px 88px;
+  padding: 12px 14px 96px;
+  scroll-behavior: smooth;
 }
 
 .pane {
@@ -420,6 +421,7 @@ select {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  padding-bottom: 12px;
 }
 
 .monster-row,

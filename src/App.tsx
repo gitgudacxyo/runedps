@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { DpsResults } from './components/DpsResults'
 import { EquipmentPanel } from './components/EquipmentPanel'
 import { ItemPicker } from './components/ItemPicker'
@@ -6,7 +6,14 @@ import { MonsterSelect } from './components/MonsterSelect'
 import { PlayerControls } from './components/PlayerControls'
 import { MONSTERS } from './data/monsters'
 import { PRESETS } from './data/presets'
-import { MELEE_PRAYERS, POTIONS, type PotionBoost, type PrayerOption } from './data/prayers'
+import {
+  MAGIC_PRAYERS,
+  MELEE_PRAYERS,
+  POTIONS,
+  RANGED_PRAYERS,
+  type PotionBoost,
+  type PrayerOption,
+} from './data/prayers'
 import type {
   AttackStyle,
   CombatStyle,
@@ -45,20 +52,31 @@ export default function App() {
   const [prayer, setPrayer] = useState<PrayerOption>(MELEE_PRAYERS[1])
   const [potion, setPotion] = useState<PotionBoost>(POTIONS[1])
   const [onTask, setOnTask] = useState(false)
+  const mainRef = useRef<HTMLElement>(null)
 
-  // Sync attack style when weapon combat type changes
+  useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0 })
+  }, [tab])
+
+  // Sync attack style / buffs when weapon combat type changes
   useEffect(() => {
     const type = loadout.weapon?.combatType
     if (type === 'ranged') {
       setAttackStyle('ranged')
       setCombatStyle('rapid')
+      setPrayer(RANGED_PRAYERS[1])
+      setPotion(POTIONS.find((p) => p.id === 'ranging') ?? POTIONS[0])
     } else if (type === 'magic') {
       setAttackStyle('magic')
       setCombatStyle('accurate')
+      setPrayer(MAGIC_PRAYERS[1])
+      setPotion(POTIONS.find((p) => p.id === 'saturated-heart') ?? POTIONS[0])
     } else if (type === 'melee') {
       const preferred = loadout.weapon?.styles?.[0] ?? 'slash'
       setAttackStyle(preferred)
       setCombatStyle('aggressive')
+      setPrayer(MELEE_PRAYERS[1])
+      setPotion(POTIONS[1])
     }
   }, [loadout.weapon])
 
@@ -125,7 +143,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="main">
+      <main className="main" ref={mainRef}>
         {tab === 'gear' && (
           <section className="pane gear-pane">
             <EquipmentPanel
